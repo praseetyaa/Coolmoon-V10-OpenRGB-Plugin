@@ -76,14 +76,11 @@ Plugin ini dilengkapi antarmuka kontrol kipas terintegrasi di tab **Settings** -
 - Qt 6.8+ (MSVC 2022 64-bit)
 - CMake 3.16+
 
-### Perintah Build PowerShell:
+### Perintah Build:
 ```powershell
-# 1. Konfigurasi Environment MSVC & Qt
-$env:PATH = "C:\msvc\unpack\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64;C:\msvc\unpack\Windows Kits\10\bin\10.0.26100.0\x64;C:\Qt\6.8.3\msvc2022_64\bin;C:\Program Files\CMake\bin;" + $env:PATH
-$env:INCLUDE = "C:\msvc\unpack\VC\Tools\MSVC\14.44.35207\include;C:\msvc\unpack\Windows Kits\10\Include\10.0.26100.0\ucrt;C:\msvc\unpack\Windows Kits\10\Include\10.0.26100.0\um;C:\msvc\unpack\Windows Kits\10\Include\10.0.26100.0\shared"
-$env:LIB = "C:\msvc\unpack\VC\Tools\MSVC\14.44.35207\lib\x64;C:\msvc\unpack\Windows Kits\10\Lib\10.0.26100.0\ucrt\x64;C:\msvc\unpack\Windows Kits\10\Lib\10.0.26100.0\um\x64;C:\Qt\6.8.3\msvc2022_64\lib"
+# 1. Buka "x64 Native Tools Command Prompt for VS 2022" (atau jalankan vcvars64.bat)
 
-# 2. Generate Build
+# 2. Generate Build (sesuaikan CMAKE_PREFIX_PATH dengan lokasi instalasi Qt6 Anda)
 cmake -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="C:/Qt/6.8.3/msvc2022_64" -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 
 # 3. Build Plugin DLL
