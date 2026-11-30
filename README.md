@@ -8,9 +8,12 @@ Native C++ Plugin untuk **OpenRGB 1.0+ (Windows x64 / Plugin API v5)** untuk men
 
 - **Auto-Read Hardware Config**: Otomatis mendeteksi port aktif dan jumlah LED langsung dari memori MCU controller saat startup atau rescan devices.
 - **Full Per-LED Control**: Menggunakan protokol streaming beruntun `0x88` (`mubu_chai`), memungkinkan kontrol mandiri per-titik LED tanpa batasan 16-LED dan tanpa bentrok broadcast.
-- **Fan Speed Control (PWM)**: Kontrol kecepatan kipas bawaan (0–100%) dengan preset (Silent, Normal, Turbo, Full Speed) dan dukungan sinkronisasi kabel PWM motherboard di tab **Settings -> Coolmoon USB**.
+- **Fan Speed Control (PWM)**: Kontrol kecepatan kipas bawaan (0–100%) dengan preset (Silent, Normal, Turbo, Full Speed) di tab **Settings -> Coolmoon USB**.
+- **Motherboard PWM Sync**: Mengalihkan kendali kipas ke sinyal header PWM motherboard (`CHA_FAN2` dsb.) via opcode `0x08` (mode 0 = motherboard passthrough).
+- **GPU Temperature Sync**: Sinkronisasi kecepatan kipas otomatis mengikuti suhu GPU NVIDIA secara real-time via native `nvml.dll` tanpa software tambahan.
+- **Persistent Autosave**: Semua pengaturan fan speed, motherboard sync, dan GPU sync tersimpan otomatis ke Windows Registry (`HKCU\Software\OpenRGB\CoolmoonPlugin`) dan otomatis di-restore saat OpenRGB startup.
 - **Manual Zone Resize**: Mendukung penyesuaian jumlah LED manual (1–200 LED per zone) lewat dialog bawaan **"Edit Zone"** di OpenRGB.
-- **High LED Count Support**: Teruji stabil pada konfigurasi multi-kipas dan strip panjang (Port 72 LED, Port 18 LED, dsb.).
+- **High LED Count Support**: Teruji stabil pada konfigurasi multi-kipas dan strip panjang (Port 72 LED, Port 18 LED, dsb., total 134+ LED).
 
 ---
 
@@ -39,6 +42,7 @@ Native C++ Plugin untuk **OpenRGB 1.0+ (Windows x64 / Plugin API v5)** untuk men
 3. Buka **OpenRGB** -> buka tab **Settings** -> **Plugins**.
 4. Aktifkan centang **Coolmoon Custom Fan ARGB Plugin**.
 5. Di tab **Devices**, pilih **Coolmoon USB ARGB Hub** dan atur warna sesuai selera.
+6. Di tab **Settings** -> **Coolmoon USB**, atur kecepatan kipas dan mode sinkronisasi.
 
 ---
 
@@ -53,7 +57,14 @@ Plugin ini dilengkapi antarmuka kontrol kipas terintegrasi di tab **Settings** -
    - **Turbo (85%)**: Aliran udara tinggi untuk sesi beban / *gaming*.
    - **Full Speed (100%)**: Putaran maksimal untuk pendinginan instan.
 3. **Motherboard PWM Sync Checkbox**:
-   - Mengalihkan kontrol kecepatan kipas ke sinyal kabel header PWM motherboard (opcode `0x08`), sehingga kurva kipas mengikuti kontrol suhu BIOS atau software fan controller motherboard.
+   - Mengalihkan kontrol kecepatan kipas ke sinyal kabel header PWM motherboard (opcode `0x08`, mode 0), melepaskan override software sehingga kurva kipas mengikuti kontrol BIOS.
+4. **GPU Temperature Sync Checkbox**:
+   - Membaca suhu GPU NVIDIA (RTX series/GTX series) tiap 2 detik via native `nvml.dll`.
+   - Kurva termal cerdas:
+     - Suhu $\le 40^\circ\text{C}$ $\to$ **30% PWM** (Silent).
+     - Suhu $40^\circ\text{C} - 80^\circ\text{C}$ $\to$ Interpolasi linier **30% – 100% PWM**.
+     - Suhu $\ge 80^\circ\text{C}$ $\to$ **100% PWM** (Full Speed).
+   - Tampilan live real-time: `GPU Temperature Sync (Suhu GPU: XX°C -> PWM: YY%)`.
 
 ---
 
@@ -84,4 +95,4 @@ Output DLL berada di `build/OpenRGBCoolmoonPlugin.dll`.
 
 ## 📖 Dokumentasi Teknis Lengkap
 
-Spesifikasi protokol USB HID, analisis paket mentah, dan breakdown reverse engineering tersedia di [openrgb_coolmoon_usb_plugin_blueprint.md](file:///c:/laragon/www/project%20windows/coolmoon%20plugin%20openrgb/openrgb_coolmoon_usb_plugin_blueprint.md).
+Spesifikasi protokol USB HID, analisis paket mentah, dan breakdown reverse engineering tersedia di [openrgb_coolmoon_usb_plugin_blueprint.md](openrgb_coolmoon_usb_plugin_blueprint.md).
