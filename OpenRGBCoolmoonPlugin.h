@@ -3,9 +3,19 @@
 #include <QObject>
 #include <QtPlugin>
 #include <QWidget>
+#include <QPointer>
+#include <QCheckBox>
+#include <QSlider>
+#include <QLabel>
+#include <QTimer>
 #include <vector>
 #include "OpenRGBPluginInterface.h"
 #include "RGBController_CoolmoonUSB.h"
+
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 
 class OpenRGBCoolmoonPlugin : public QObject, public OpenRGBPluginInterface {
     Q_OBJECT
@@ -29,8 +39,28 @@ public:
     void ResourceManagerUpdated(unsigned int /*update_reason*/) override {}
     void SettingsManagerUpdated(unsigned int /*update_reason*/) override {}
 
+private slots:
+    void ApplyGPUFanCurve();
+
 private:
     OpenRGBPluginAPIInterface* api = nullptr;
     std::vector<RGBController_CoolmoonUSB*> controllers;
     QWidget* dummy_widget = nullptr;
+
+    QTimer* gpu_timer = nullptr;
+    QPointer<QCheckBox> ui_chk_gpu_sync;
+    QPointer<QSlider> ui_slider;
+    QPointer<QLabel> ui_speed_lbl;
+
+#ifdef _WIN32
+    HMODULE h_nvml = nullptr;
+    void* nvml_device = nullptr;
+    bool nvml_initialized = false;
+    typedef int (*nvml_device_get_temperature_t)(void*, int, unsigned int*);
+    nvml_device_get_temperature_t pGetTemp = nullptr;
+#endif
+
+    void InitNVML();
+    void CleanupNVML();
+    int ReadGPUTemperature();
 };
