@@ -75,10 +75,12 @@ void OpenRGBCoolmoonPlugin::ApplyGPUFanCurve() {
         pct = 30 + (temp - 40) * 70 / 40;
     }
 
-    for (auto* ctrl : controllers) {
-        if (ctrl && ctrl->GetDriver()) {
-            ctrl->GetDriver()->SetFanControlMode(1); // 1 = Manual/Software PWM
-            ctrl->GetDriver()->SetFanSpeed(static_cast<uint8_t>(pct));
+    if (pct != last_gpu_pct) {
+        last_gpu_pct = pct;
+        for (auto* ctrl : controllers) {
+            if (ctrl && ctrl->GetDriver()) {
+                ctrl->GetDriver()->SetFanSpeed(static_cast<uint8_t>(pct));
+            }
         }
     }
 
@@ -156,6 +158,7 @@ void OpenRGBCoolmoonPlugin::Load(OpenRGBPluginAPIInterface* plugin_api_ptr) {
                     drv->SetFanSpeed(0);
                 } else if (saved_gpu_sync) {
                     drv->SetFanControlMode(1); // 1 = Manual/Software
+                    last_gpu_pct = -1;
                     if (!gpu_timer) {
                         gpu_timer = new QTimer(this);
                         QObject::connect(gpu_timer, &QTimer::timeout, this, &OpenRGBCoolmoonPlugin::ApplyGPUFanCurve);
@@ -338,6 +341,12 @@ QWidget* OpenRGBCoolmoonPlugin::GetWidget() {
             btn_max->setEnabled(manual_on);
 
             if (checked) {
+                last_gpu_pct = -1;
+                for (auto* ctrl : controllers) {
+                    if (ctrl && ctrl->GetDriver()) {
+                        ctrl->GetDriver()->SetFanControlMode(1); // 1 = Manual/Software PWM
+                    }
+                }
                 if (!gpu_timer) {
                     gpu_timer = new QTimer(this);
                     QObject::connect(gpu_timer, &QTimer::timeout, this, &OpenRGBCoolmoonPlugin::ApplyGPUFanCurve);

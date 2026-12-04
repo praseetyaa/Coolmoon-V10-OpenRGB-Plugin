@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <mutex>
 #include <string>
 #include <vector>
 #include "hidapi.h"
@@ -45,5 +46,6 @@ public:
 private:
     hid_device* dev;
     std::string device_path;
+    std::mutex io_mutex;
     void WritePacket64(const uint8_t payload[64]);
 };

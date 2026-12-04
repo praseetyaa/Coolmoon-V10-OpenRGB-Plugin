@@ -19,6 +19,8 @@ void CoolmoonUSBDriver::WritePacket64(const uint8_t payload[64]) {
     uint8_t report[65];
     report[0] = 0x00;
     std::memcpy(&report[1], payload, 64);
+
+    std::lock_guard<std::mutex> lock(io_mutex);
     hid_write(dev, report, sizeof(report));
 }
 
@@ -39,10 +41,16 @@ std::vector<CoolmoonPort> CoolmoonUSBDriver::ReadFanConfig() {
     }
     req[6] = static_cast<uint8_t>(sum & 0xFF);
 
-    WritePacket64(req);
-
     uint8_t resp[64] = {0};
-    int res = hid_read_timeout(dev, resp, sizeof(resp), 1500);
+    int res = 0;
+    {
+        std::lock_guard<std::mutex> lock(io_mutex);
+        uint8_t report[65];
+        report[0] = 0x00;
+        std::memcpy(&report[1], req, 64);
+        hid_write(dev, report, sizeof(report));
+        res = hid_read_timeout(dev, resp, sizeof(resp), 1500);
+    }
     if (res >= 56 && resp[0] == 0x52 && resp[1] == 0x42 && resp[4] == 0x01) {
         for (uint8_t p = 0; p < 10; ++p) {
             size_t offset = 6 + p * 5;

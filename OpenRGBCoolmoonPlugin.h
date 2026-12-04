@@ -48,6 +48,7 @@ private:
     QWidget* dummy_widget = nullptr;
 
     QTimer* gpu_timer = nullptr;
+    int last_gpu_pct = -1;
     QPointer<QCheckBox> ui_chk_gpu_sync;
     QPointer<QSlider> ui_slider;
     QPointer<QLabel> ui_speed_lbl;
