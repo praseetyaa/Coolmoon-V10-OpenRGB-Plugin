@@ -3,12 +3,43 @@
 #include <cstring>
 
 CoolmoonUSBDriver::CoolmoonUSBDriver(hid_device* handle, std::string path)
-    : dev(handle), device_path(std::move(path)) {}
+    : dev(handle), device_path(std::move(path)), led_thread(&CoolmoonUSBDriver::LedWorkerLoop, this) {}
 
 CoolmoonUSBDriver::~CoolmoonUSBDriver() {
+    {
+        std::lock_guard<std::mutex> lock(led_mutex);
+        stop_led_thread = true;
+    }
+    led_cv.notify_one();
+    if (led_thread.joinable()) {
+        led_thread.join();
+    }
     if (dev) {
         hid_close(dev);
         dev = nullptr;
+    }
+}
+
+void CoolmoonUSBDriver::QueueBroadcastLEDs(std::vector<RGBColorData> all_leds) {
+    {
+        std::lock_guard<std::mutex> lock(led_mutex);
+        pending_leds = std::move(all_leds);
+        has_pending_leds = true;
+    }
+    led_cv.notify_one();
+}
+
+void CoolmoonUSBDriver::LedWorkerLoop() {
+    std::vector<RGBColorData> frame;
+    for (;;) {
+        {
+            std::unique_lock<std::mutex> lock(led_mutex);
+            led_cv.wait(lock, [this]() { return stop_led_thread || has_pending_leds; });
+            if (stop_led_thread && !has_pending_leds) return;
+            frame.swap(pending_leds);
+            has_pending_leds = false;
+        }
+        SendBroadcastLEDs(frame);
     }
 }
 

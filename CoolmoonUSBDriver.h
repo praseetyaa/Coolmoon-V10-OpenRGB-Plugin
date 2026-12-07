@@ -1,8 +1,10 @@
 #pragma once
 
+#include <condition_variable>
 #include <cstdint>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 #include "hidapi.h"
 
@@ -37,6 +39,7 @@ public:
     void SendChannelLEDs(uint8_t channel, const std::vector<RGBColorData>& leds);
     // Broadcast all ports, unlimited LED: protocol 0x88 (mubu_chai)
     void SendBroadcastLEDs(const std::vector<RGBColorData>& all_leds);
+    void QueueBroadcastLEDs(std::vector<RGBColorData> all_leds);
     void CommitFrame();
 
     // Fan speed & mode control
@@ -47,5 +50,12 @@ private:
     hid_device* dev;
     std::string device_path;
     std::mutex io_mutex;
+    std::thread led_thread;
+    std::mutex led_mutex;
+    std::condition_variable led_cv;
+    std::vector<RGBColorData> pending_leds;
+    bool has_pending_leds = false;
+    bool stop_led_thread = false;
+    void LedWorkerLoop();
     void WritePacket64(const uint8_t payload[64]);
 };

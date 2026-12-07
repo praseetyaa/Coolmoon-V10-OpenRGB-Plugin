@@ -99,8 +99,8 @@ OpenRGBPluginInfo OpenRGBCoolmoonPlugin::GetPluginInfo() {
     OpenRGBPluginInfo info;
     info.Name            = "Coolmoon Custom Fan ARGB Plugin";
     info.Description     = "Native USB HID driver untuk kipas Coolmoon USB (Auto-Detect MCU & Per-LED & Fan Control)";
-    info.Version         = "1.4.0";
-    info.Commit          = "1.4.0";
+    info.Version         = "1.4.1";
+    info.Commit          = "1.4.1";
     info.URL             = "https://github.com/praseetyaa/Coolmoon-V10-OpenRGB-Plugin";
     info.Location        = OPENRGB_PLUGIN_LOCATION_SETTINGS;
     info.Label           = "Coolmoon USB";
@@ -390,7 +390,7 @@ void OpenRGBCoolmoonPlugin::Unload() {
 
     for (auto* ctrl : controllers) {
         if (api && ctrl->GetControllerInterface()) {
-            api->UnregisterVirtualRGBControllerInThread(ctrl->GetControllerInterface());
+            api->UnregisterVirtualRGBController(ctrl->GetControllerInterface());
             api->DeleteVirtualRGBController(ctrl->GetControllerInterface());
         }
         delete ctrl;

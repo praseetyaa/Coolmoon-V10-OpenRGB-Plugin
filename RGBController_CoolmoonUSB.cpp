@@ -69,21 +69,22 @@ RGBController_Setup RGBController_CoolmoonUSB::CreateSetup() {
 void RGBController_CoolmoonUSB::DeviceUpdateLEDs() {
     if (!controller) return;
 
-    unsigned int total_leds = 0;
-    for (size_t i = 0; i < ports.size(); ++i) {
-        total_leds += controller->GetZoneLEDsCount(static_cast<unsigned int>(i));
-    }
+    unsigned int total_leds = controller->GetLEDCount();
+    if (total_leds == 0) return;
+
+    RGBColor* colors = controller->GetColorsPointer();
+    if (!colors) return;
 
     std::vector<RGBColorData> buf(total_leds);
     for (unsigned int i = 0; i < total_leds; ++i) {
-        RGBColor c = controller->GetColor(i);
+        RGBColor c = colors[i];
         buf[i] = {
             static_cast<uint8_t>(RGBGetRValue(c)),
             static_cast<uint8_t>(RGBGetGValue(c)),
             static_cast<uint8_t>(RGBGetBValue(c))
         };
     }
-    driver->SendBroadcastLEDs(buf);
+    driver->QueueBroadcastLEDs(std::move(buf));
 }
 
 void RGBController_CoolmoonUSB::DeviceUpdateZoneLEDs(int /*zone*/) {
